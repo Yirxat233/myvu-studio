@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MYVU Studio · AR 眼镜控制台</title>
+  <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <!-- 顶部主控制栏 -->
+  <header class="topbar"><div class="topbar-inner">
+    <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="8.5" height="10" rx="2.5"></rect>
+            <rect x="13.5" y="7" width="8.5" height="10" rx="2.5"></rect>
+            <path d="M10.5 11.5h3"></path>
+          </svg>
+        </div>
+        <span>MYVU <em>Studio</em></span>
+      </div>
+    <nav class="nav-group" aria-label="工作区"><button class="nav-item active" data-tab="stream">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="4" width="20" height="14" rx="2"></rect>
+            <path d="M8 21h8M12 18v3"></path>
+          </svg>
+          <span>实时投屏</span>
+          <span id="streamDot" class="badge-dot"></span>
+        </button>
+
+        <button class="nav-item" data-tab="draw">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+          </svg>
+          <span>画板</span>
+        </button>
+
+        <button class="nav-item" data-tab="prompter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 6h16M4 12h16M4 18h10"></path>
+          </svg>
+          <span>提词看板</span>
+        </button>
+
+        <button class="nav-item" data-tab="files"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>文件上传</span></button>
+        <button class="nav-item" data-tab="device">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>设备</span>
+        </button></nav>
+    <div class="connection-wrap"><button class="connection-trigger" popovertarget="connectionMenu" aria-label="连接与快捷设置"><span id="connPill" class="status-pill">
+        <span class="dot"></span>
+        <span id="connText">未连接</span>
+      </span><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg></button>
+      <div class="connection-menu" id="connectionMenu" popover><h3>连接与快捷设置</h3><div class="topbar-center">
+      <div class="segmented" id="backendSeg" role="tablist" aria-label="连接模式">
+        <button data-backend="simulator" class="active">模拟眼镜</button>
+        <button data-backend="ble">实机 BLE</button>
+        <button data-backend="rfcomm" title="画面通过 BLE 发送，原生提词可使用 RFCOMM">双通道</button>
+      </div>
+
+      <select id="simBwSelect" class="inline-select" title="模拟链路吞吐档位">
+        <option value="ble_12k">模拟 BLE 12 KB/s</option>
+        <option value="ble_24k" selected>模拟 BLE 24 KB/s</option>
+        <option value="rfcomm_80k">模拟 RFCOMM 80 KB/s</option>
+        <option value="unlimited">模拟不限速</option>
+      </select>
+
+      <input id="macInput" class="inline-input mac-input" type="text" value="" placeholder="AA:BB:CC:DD:EE:FF" style="display:none" title="眼镜蓝牙 MAC 地址">
+
+      <button id="btnConnect" class="btn primary sm">连接</button>
+      <button id="btnDisconnect" class="btn sm" style="display:none">断开</button>
+    </div>
+        <div class="quick-light"><div class="mini-slider-row">
+          <label for="quickBright">镜片亮度</label>
+          <span id="quickBrightVal" class="field-val">5</span>
+        </div>
+        <input id="quickBright" type="range" min="0" max="10" step="1" value="5"></div><div class="row"><button id="btnBlackout" class="btn danger sm" title="立即停止投屏并推全黑帧，快速降低镜片温度">黑屏降温</button>
+      <button id="btnRefreshFrame" class="btn sm" title="强制将当前画面整帧单消息重新同步到镜片">整屏刷新</button></div>
+      </div>
+    </div>
+  </div></header>
+  <div class="workspace">
+    <main class="main-pane">
+      <!-- ==================== TAB 1: 实时投屏 ==================== -->
+      <section id="tab-stream" class="tab-panel active">
+        <div class="panel-header">
+          <div>
+            <h2>实时投屏</h2>
+            <div class="panel-subtitle">选择画面来源和显示风格，投送到镜片。</div>
+          </div>
+          <div class="row">
+            <button id="btnStreamStart" class="btn primary">开始投屏</button>
+            <button id="btnStreamStop" class="btn danger" style="display:none">停止投屏</button>
+          </div>
+        </div>
+
+        <div class="device-hero">
+          <div class="hero-copy"><span class="hero-label"><i></i> 当前设备</span><h3>MYVU</h3><p>AR 智能眼镜</p></div>
+          <div class="hero-footer"><span id="miniDevName">MYVU Glasses</span><span id="miniDevTransport">BLE</span><span>电量 <b id="miniDevBat">--%</b></span></div>
+        </div>
+        <!-- 场景一键预设 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">显示预设</div>
+            
+          </div>
+          <div id="presetGrid" class="preset-grid"></div>
+        </div>
+
+        <!-- 信号源与区域 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">画面来源</div>
+            <div class="row">
+              <button id="btnPickScreen" class="btn sm" style="display:none">切换共享窗口</button>
+              <button id="btnReloadSources" class="btn sm">刷新列表</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>输入源类型</label>
+              <select id="p_source" class="ctrl">
+                <option value="browser">浏览器共享屏幕 / 窗口（推荐，跨权限不黑屏）</option>
+                <option value="screen">主屏幕（本机直抓）</option>
+                <option value="monitor">指定显示器（本机直抓）</option>
+                <option value="window">指定窗口（本机直抓）</option>
+                <option value="test_card">内置局部刷新测试卡</option>
+              </select>
+            </div>
+            <div class="field" id="browserSourceHint">
+              <label>屏幕共享说明</label>
+              <div id="browserHintText" class="card-hint" style="padding:7px 2px;line-height:1.5">
+                开始投屏后，可选择整个屏幕、窗口或浏览器标签。
+              </div>
+            </div>
+            <div class="field" id="windowSelectWrap" style="display:none">
+              <label>目标窗口</label>
+              <select id="p_window_title" class="ctrl">
+                <option value="">(选择窗口)</option>
+              </select>
+            </div>
+            <div class="field" id="monitorSelectWrap" style="display:none">
+              <label>目标显示器</label>
+              <select id="p_monitor_index" class="ctrl"></select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:6px">
+            <div class="field-row">
+              <label>采集区域快捷裁剪（ROI，聚焦局部更清晰）</label>
+              <span id="roiSummary" class="field-val">全区域 100% × 100%</span>
+            </div>
+            <div class="chip-group">
+              <button class="chip" data-roi="0,0,100,100">全屏</button>
+              <button class="chip" data-roi="15,15,70,70">中央 70%</button>
+              <button class="chip" data-roi="25,20,50,60">中心聚焦 50%</button>
+              <button class="chip" data-roi="0,0,50,100">左半屏</button>
+              <button class="chip" data-roi="50,0,50,100">右半屏</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="advanced"><summary>画质与传输微调</summary>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">画质与防过热控制</div>
+              <span class="card-hint">点亮越少越凉快</span>
+            </div>
+
+            <div class="field">
+              <label>图像二值化算法</label>
+              <select id="p_dither" class="ctrl">
+                <option value="adaptive_text">文档锐利暗底（自适应局部阈值）</option>
+                <option value="outline">极省电线稿（Canny 轮廓提取）</option>
+                <option value="bayer4">快速网格 Bayer4（无跨带扩散）</option>
+                <option value="fs_banded">按带隔离细腻灰阶（16px 分带 FS）</option>
+                <option value="none">纯阈值二值化（文字最硬朗）</option>
+                <option value="fs">经典整帧 Floyd-Steinberg</option>
+              </select>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>画面适配</label>
+                <select id="p_fit" class="ctrl">
+                  <option value="contain">完整留黑边</option>
+                  <option value="crop">裁剪铺满</option>
+                  <option value="stretch">拉伸铺满</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>省电稀疏点阵</label>
+                <select id="p_eco_pattern" class="ctrl">
+                  <option value="off">关闭（全像素）</option>
+                  <option value="checker">棋盘稀疏（功耗减半）</option>
+                  <option value="scanline">隔行稀疏（功耗减半）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>安全区视野缩放（外圈纯黑避开状态栏）</label>
+                <span id="v_safe_scale" class="field-val">92%</span>
+              </div>
+              <input id="p_safe_scale" type="range" min="55" max="100" step="1" value="92">
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>点亮率上限保护（超过自动防过热压暗）</label>
+                <span id="v_lit_cap_pct" class="field-val">35%</span>
+              </div>
+              <input id="p_lit_cap_pct" type="range" min="0" max="80" step="1" value="35">
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>伽马 / 对比微调</label>
+                <span id="v_gamma" class="field-val">0.95</span>
+              </div>
+              <input id="p_gamma" type="range" min="0.30" max="2.50" step="0.05" value="0.95">
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>黑白阈值 / 边缘灵敏度</label>
+                <span id="v_threshold" class="field-val">128</span>
+              </div>
+              <input id="p_threshold" type="range" min="10" max="245" step="1" value="128">
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <span>智能暗底自动反色</span>
+                <small>检测到白底网页/文档时自动转为黑底白字</small>
+              </div>
+              <label class="switch"><input id="p_auto_dark" type="checkbox" checked><span class="slider"></span></label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <span>手动反色</span>
+                <small>仅翻转有效画面区域，黑边仍保持关闭</small>
+              </div>
+              <label class="switch"><input id="p_invert" type="checkbox"><span class="slider"></span></label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <span>持续高热自动降亮度保护</span>
+                <small>热负载持续偏高时临时调低亮度，冷却后自动恢复</small>
+              </div>
+              <label class="switch"><input id="p_thermal_guard" type="checkbox" checked><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">传输提速与带宽优化</div>
+              <span class="card-hint">提升有效帧率</span>
+            </div>
+
+            <div class="field">
+              <label>传输模式</label>
+              <select id="p_mode" class="ctrl">
+                <option value="auto">智能成本决策（推荐）</option>
+                <option value="band_delta">严格局部变化带</option>
+                <option value="full_band">整帧单消息</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>目标帧率（FPS）</label>
+                <span id="v_fps" class="field-val">4.0</span>
+              </div>
+              <input id="p_fps" type="range" min="0.5" max="12.0" step="0.5" value="4.0">
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>单带噪点死区（变化像素数低于此值跳过）</label>
+                <span id="v_noise_px_threshold" class="field-val">24 px</span>
+              </div>
+              <input id="p_noise_px_threshold" type="range" min="0" max="200" step="4" value="24">
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>合并跨越最大干净带数</label>
+                <span id="v_max_gap_bands" class="field-val">1 带</span>
+              </div>
+              <input id="p_max_gap_bands" type="range" min="0" max="4" step="1" value="1">
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>多带发送块间延迟（ms）</label>
+                <span id="v_chunk_delay_ms" class="field-val">1 ms</span>
+              </div>
+              <input id="p_chunk_delay_ms" type="range" min="0" max="30" step="1" value="1">
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>定期强制整帧刷新（0 = 禁用，省带宽）</label>
+                <span id="v_full_every" class="field-val">0 帧</span>
+              </div>
+              <input id="p_full_every" type="range" min="0" max="120" step="5" value="0">
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <span>合并相邻变化带</span>
+                <small>减少 MVB1/TLV 包头与 BLE 控制帧往返次数（如旧固件不兼容可关）</small>
+              </div>
+              <label class="switch"><input id="p_coalesce_bands" type="checkbox" checked><span class="slider"></span></label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <span>静止自动休眠降频</span>
+                <small>画面无变化时零蓝牙发射，同时自动降低抓屏 CPU 占用</small>
+              </div>
+              <label class="switch"><input id="p_idle_throttle" type="checkbox" checked><span class="slider"></span></label>
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>空闲自动黑屏（秒，0 = 关闭，省电降温）</label>
+                <span id="v_idle_blackout_s" class="field-val">8 s</span>
+              </div>
+              <input id="p_idle_blackout_s" type="range" min="0" max="60" step="2" value="8">
+              <small style="color:var(--text-3)">画面静止超过该秒数后发送全黑帧，点亮率 0%，大幅降低光波导发热；画面一有变化立即整帧恢复</small>
+            </div>
+          </div>
+        </div></details>
+      </section>
+
+      <!-- ==================== TAB 2: 你画我猜 ==================== -->
+      <section id="tab-draw" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>画板</h2>
+            <div class="panel-subtitle">绘制或粘贴图像，同步到眼镜。</div>
+          </div>
+          <div class="row">
+            <label class="row" style="font-size:12px;color:var(--text-2);gap:6px">
+              <input id="drawAutoSend" type="checkbox" checked> 绘制时同步到镜片
+            </label>
+            <button id="btnDrawPush" class="btn primary sm">推送到镜片</button>
+            <button id="btnDrawFull" class="btn sm">整屏刷新</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="draw-toolbar">
+            <button class="btn sm active-tool" data-tool="pen" title="自由画笔 (B)">画笔</button>
+            <button class="btn sm" data-tool="line" title="直线 (L)">直线</button>
+            <button class="btn sm" data-tool="rect" title="矩形 (R)">矩形</button>
+            <button class="btn sm" data-tool="ellipse" title="圆形 / 椭圆 (O)">圆形</button>
+            <button class="btn sm" data-tool="text" title="在画布点击插入中文文字 (T)">文字</button>
+            <button class="btn sm" data-tool="eraser" title="黑色橡皮擦 (E)">橡皮</button>
+
+            <span class="divider-v"></span>
+
+            <label style="font-size:12px;color:var(--text-2)">粗细 <span id="brushVal" class="field-val">5</span>px</label>
+            <input id="brushSize" type="range" min="1" max="36" step="1" value="5" style="width:92px">
+
+            <span class="divider-v"></span>
+
+            <button id="btnUndo" class="btn sm" title="撤销 (Ctrl+Z)">撤销</button>
+            <button id="btnRedo" class="btn sm" title="重做 (Ctrl+Y)">重做</button>
+            <button id="btnGrid" class="btn sm" title="辅助网格（仅本地参考，不发送到眼镜）">网格</button>
+
+            <span class="divider-v"></span>
+
+            <select id="importMode" class="inline-select" title="图片导入/粘贴时的转换方式">
+              <option value="eco_dark">导入：智能暗底</option>
+              <option value="outline">导入：极省电线稿</option>
+              <option value="bayer4">导入：网格抖动</option>
+              <option value="none">导入：纯阈值</option>
+            </select>
+            <button id="btnImportImg" class="btn sm">导入图片</button>
+            <input id="fileImportImg" type="file" accept="image/*" style="display:none">
+            <button id="btnDrawClear" class="btn danger sm" title="清空为全黑 (Delete)">清空</button>
+            <button id="btnDrawSave" class="btn sm">保存 PNG</button>
+          </div>
+
+          <div class="board-stage" id="boardStage">
+            <canvas id="board" width="640" height="480"></canvas>
+            <canvas id="boardOverlay" width="640" height="480"></canvas>
+            <div id="boardGrid" class="board-grid"></div>
+            <div id="textFloat" class="text-float">
+              <input id="textFloatInput" type="text" placeholder="输入文字后回车确认">
+              <button id="textFloatOk" class="btn primary sm">写入</button>
+              <button id="textFloatCancel" class="btn sm">取消</button>
+            </div>
+          </div>
+
+          <div class="row" style="justify-content:space-between;margin-top:10px">
+            <div id="drawStatus" class="card-hint">快捷键：B 画笔 / L 直线 / R 矩形 / O 圆形 / T 文字 / E 橡皮 / Ctrl+V 直接粘贴截图</div>
+            <div id="drawTxStat" class="field-val"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 提词与看板 ==================== -->
+      <section id="tab-prompter" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>提词与看板</h2>
+            <div class="panel-subtitle">编辑讲稿、翻页，或向眼镜发送便签。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">提词器</div>
+            <div class="row"><span id="prompterPageInfo" class="field-val">第 1 行</span><button id="importShortcut" class="btn sm">导入文稿</button></div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px">
+            <div class="field">
+              <label>提词标题</label>
+              <input id="pr_title" class="ctrl" type="text" value="演讲提词">
+            </div>
+            <div class="field">
+              <label>排版对齐</label>
+              <select id="pr_align" class="ctrl">
+                <option value="left">左对齐（适合长文阅读）</option>
+                <option value="center">居中对齐（适合演讲金句）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>提词正文（支持中英文自动按像素折行）</label>
+            <textarea id="pr_text" class="ctrl" rows="6"></textarea>
+          </div>
+
+          <div class="grid-2" style="margin-top:10px">
+            <div class="field">
+              <div class="field-row">
+                <label>字号</label>
+                <span id="v_pr_font" class="field-val">32 px</span>
+              </div>
+              <input id="pr_font_size" type="range" min="20" max="54" step="2" value="32">
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label>自动滚动间隔（秒/行）</label>
+                <span id="v_pr_interval" class="field-val">2.5 s</span>
+              </div>
+              <input id="pr_interval" type="range" min="0.8" max="8.0" step="0.2" value="2.5">
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;justify-content:space-between">
+            <div class="row">
+              <button id="btnPrPush" class="btn primary">推送到镜片</button>
+              <button id="btnPrPrev" class="btn">上一行 ↑</button>
+              <button id="btnPrNext" class="btn">下一行 ↓</button>
+              <button id="btnPrPageDown" class="btn">下翻页</button>
+              <button id="btnPrReset" class="btn">回到开头</button>
+              <button id="btnPrAuto" class="btn">开启自动滚动</button>
+            </div>
+            <button id="btnPrNative" class="btn" title="调用眼镜内置提词 App（需要 RFCOMM 通道）">发至眼镜原生提词</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- 极简 HUD 便签 / 时钟看板 -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">低发热 HUD 看板 / 时钟</div>
+              <span class="card-hint">点亮率通常 &lt; 8%</span>
+            </div>
+            <div class="field">
+              <label>大标题 / 关键备忘</label>
+              <input id="hud_head" class="ctrl" type="text" placeholder="例如：15:00 产品评审会议">
+            </div>
+            <div class="field">
+              <label>补充内容</label>
+              <textarea id="hud_sub" class="ctrl" rows="3" style="min-height:72px" placeholder="支持多行要点，黑底白字极省电"></textarea>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button id="btnHudCard" class="btn primary">推送便签看板</button>
+              <button id="btnHudClock" class="btn">推送大字时钟</button>
+            </div>
+          </div>
+
+          <!-- 原生通知卡片 -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">眼镜原生通知卡片</div>
+              <span class="card-hint">走官方通知协议，不占像素带宽</span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>应用名</label>
+                <input id="nt_app" class="ctrl" type="text" value="MYVU Studio">
+              </div>
+              <div class="field">
+                <label>通知标题</label>
+                <input id="nt_title" class="ctrl" type="text" value="系统提醒">
+              </div>
+            </div>
+            <div class="field">
+              <label>通知内容</label>
+              <input id="nt_content" class="ctrl" type="text" placeholder="输入要在镜片弹出的短消息...">
+            </div>
+            <div class="row" style="margin-top:6px">
+              <button id="btnSendNotify" class="btn primary">发送原生通知</button>
+            </div>
+            <div id="notifyHistory" class="list-box" style="margin-top:10px;max-height:110px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: 设备与诊断 ==================== -->
+      <section id="tab-files" class="tab-panel">
+        <div class="panel-header"><div><h2>文件上传</h2><div class="panel-subtitle">导入文字，编辑后用提词器阅读。</div></div></div>
+        <div class="card import-card">
+          <div class="card-head"><h3 class="card-title">导入文稿</h3></div>
+          <div id="fileDrop" class="file-drop">
+            <div class="upload-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><strong>拖入文件到这里</strong>
+            <span>Word (.doc / .docx)、OpenDocument (.odt)、TXT、Markdown · 最大 10 MB</span>
+            <button id="chooseFile" class="btn">选择文件</button>
+            <input id="docFile" type="file" accept=".doc,.docx,.odt,.txt,.md,.markdown" hidden>
+          </div>
+          <p id="importStatus" role="status" aria-live="polite">文件在本机读取。</p>
+        </div>
+        <div id="fileEditor" class="card" hidden>
+          <div class="card-head"><h3 class="card-title" id="importName">文稿预览</h3><span class="field-val" id="importCount"></span></div>
+          <label for="importBody">正文</label><textarea id="importBody" maxlength="200000" class="ctrl" rows="10" spellcheck="false"></textarea>
+          <div class="import-actions"><label id="chunkLabel" hidden>提词段落 <select id="filePart" class="ctrl"></select></label>
+          <button id="openPrompter" class="btn primary">用提词器打开</button></div>
+        </div>
+      </section>
+
+      <section id="tab-device" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>设备与诊断</h2>
+            <div class="panel-subtitle">管理连接、硬件设置与镜片截屏。</div>
+          </div>
+          <div class="row">
+            <button id="btnSyncTime" class="btn sm">同步电脑时间</button>
+            <button id="btnBtOn" class="btn sm">开启系统蓝牙</button>
+            <button id="btnBleScan" class="btn primary sm">扫描附近眼镜</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- 硬件控制 -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">眼镜硬件设置</div>
+              <span class="card-hint">实时下发至设备</span>
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>光波导亮度（降亮度可显著降温）</label>
+                <span id="v_dev_brightness" class="field-val">5</span>
+              </div>
+              <input id="dev_brightness" type="range" min="0" max="10" step="1" value="5">
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label>扬声器音量</label>
+                <span id="v_dev_volume" class="field-val">8</span>
+              </div>
+              <input id="dev_volume" type="range" min="0" max="15" step="1" value="8">
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>自动息屏时间</label>
+                <select id="dev_screen_off_time" class="ctrl">
+                  <option value="30">30 秒</option>
+                  <option value="120">2 分钟</option>
+                  <option value="600">10 分钟</option>
+                  <option value="1800" selected>30 分钟</option>
+                  <option value="3600">60 分钟</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>待机组件视野位置</label>
+                <select id="dev_standby_position" class="ctrl">
+                  <option value="0">位置 0</option>
+                  <option value="1">位置 1</option>
+                  <option value="2">位置 2</option>
+                  <option value="3">位置 3</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-label"><span>禅定 / 勿扰模式</span><small>屏蔽无关系统打扰</small></div>
+              <label class="switch"><input id="dev_zen_mode" type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label"><span>佩戴检测</span><small>关闭可防止调试时频繁息屏</small></div>
+              <label class="switch"><input id="dev_wear_detection" type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label"><span>Air 极简低功耗模式</span><small>关闭多余后台应用，进一步降低眼镜发热</small></div>
+              <label class="switch"><input id="dev_air_mode" type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label"><span>眼镜 WiFi 射频</span><small>不用时保持关闭以降低发热和耗电</small></div>
+              <label class="switch"><input id="dev_wifi" type="checkbox"><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <!-- BLE 扫描结果 & 日志 -->
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <div class="card-head">
+                <div class="card-title">附近 MYVU 蓝牙设备</div>
+                <span class="card-hint">点击一键设为连接目标</span>
+              </div>
+              <div id="scanList" class="list-box">
+                <div class="card-hint">点击右上角“扫描附近眼镜”开始搜索 BLE 广播。</div>
+              </div>
+            </div>
+
+            <div style="flex:1;display:flex;flex-direction:column">
+              <div class="card-head">
+                <div class="card-title">系统运行日志</div>
+                <button id="btnClearLogs" class="btn subtle sm">清空</button>
+              </div>
+              <div id="logTerminal" class="log-terminal"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 截屏诊断归档 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">镜片截屏诊断与历史归档</div>
+            <div class="row">
+              <button id="btnReloadExports" class="btn sm">刷新归档</button>
+              <button id="btnCaptureGlass" class="btn primary sm">立即截取镜片画面</button>
+            </div>
+          </div>
+          <div id="exportGrid" class="export-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 右侧常驻：镜片监视器 & 性能遥测 -->
+    <aside class="monitor-pane">
+      <div class="monitor-card"><div class="monitor-head">
+        <span class="monitor-title">镜片预览</span>
+        <div class="segmented" id="previewStyleSeg">
+          <button data-style="waveguide" class="active">光波导</button>
+          <button data-style="mono">1bpp</button>
+          <button data-style="heatmap">热力图</button>
+        </div>
+      </div>
+
+      <div class="lens-frame">
+        <img id="lensImg" src="/api/preview.png?style=waveguide" alt="MYVU 镜片实时预览">
+      </div>
+      <div class="lens-caption-bar">
+        <span id="lensModeBadge" class="lens-caption-text">640×480 · 待机</span>
+        <div id="lensTags" class="lens-caption-tags"></div>
+      </div>
+
+      </div><div class="monitor-card"><h3 class="monitor-title rail-title">传输状态</h3>
+      <!-- 热负载与点亮率监控 -->
+      <div class="thermal-card">
+        <div class="thermal-head">
+          <div>
+            <div class="kpi-label">光波导点亮率 / 发热评估</div>
+            <div id="litRatioText" class="thermal-main">0.0%</div>
+          </div>
+          <div style="text-align:right">
+            <div id="thermalLevelBadge" class="tag-chip">低温省电</div>
+            <div id="thermalEstText" class="thermal-sub" style="margin-top:4px">估算 ~28.0°C</div>
+          </div>
+        </div>
+        <div class="meter-bar">
+          <div id="litMeterFill" class="meter-fill"></div>
+        </div>
+      </div>
+
+      <!-- 核心传输 KPI -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">实际帧率</div>
+          <div id="kpiFps" class="kpi-value">0.0 FPS</div>
+          <div id="kpiSeq" class="kpi-sub">Seq #0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">实时吞吐</div>
+          <div id="kpiKbps" class="kpi-value">0.0 KB/s</div>
+          <div id="kpiBytes" class="kpi-sub">本帧 0 B</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">增量带宽节省</div>
+          <div id="kpiSaved" class="kpi-value">0.0%</div>
+          <div id="kpiBands" class="kpi-sub">0 消息 / 0 脏带</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">耗时拆解 (ms)</div>
+          <div id="kpiLatency" class="kpi-value">0 / 0 / 0</div>
+          <div class="kpi-sub">抓屏 / 编码 / 发送</div>
+        </div>
+      </div>
+
+      <!-- 实时走势图 -->
+      <div class="spark-box">
+        <div class="spark-legend">
+          <span><i class="legend-dot" style="background:#ca3540"></i>点亮率 %</span>
+          <span><i class="legend-dot" style="background:#41434a"></i>吞吐 KB/s</span>
+          <span id="totalSavedText" style="color:var(--text-3);font-family:var(--font-mono)">累计省 0 KB</span>
+        </div>
+        <canvas id="sparkCanvas" width="310" height="74"></canvas>
+      </div>
+
+      </div>
+      <div id="errorBanner" class="card" style="display:none;border-color:rgba(239,68,68,.45);background:var(--danger-soft);padding:9px 11px;font-size:12px;color:var(--danger)"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- 截屏归档高清对比弹窗 -->
+<div id="exportModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-head" style="margin:0">
+      <div id="modalTitle" class="card-title">截屏预览</div>
+      <div class="row">
+        <div id="modalSwitch" class="segmented"></div>
+        <button id="modalClose" class="btn sm">关闭</button>
+      </div>
+    </div>
+    <img id="modalImg" src="" alt="截屏详情">
+    <div id="modalMeta" class="card-hint" style="font-family:var(--font-mono)"></div>
+  </div>
+</div>
+
+<div id="toastHost" class="toast-host"></div>
+
+<script src="/static/documents.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

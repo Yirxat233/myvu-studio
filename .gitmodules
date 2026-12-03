@@ -1,0 +1,3 @@
+[submodule "runtime/proj/vendor/Meizu-Myvu-Client"]
+	path = runtime/proj/vendor/Meizu-Myvu-Client
+	url = https://github.com/Panny777/Meizu-Myvu-Client.git

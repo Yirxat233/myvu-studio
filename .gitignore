@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.log
+/build/
+/output/
+/m5/web/config.json
+.playwright-cli/
