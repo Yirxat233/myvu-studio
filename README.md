@@ -2,6 +2,14 @@
 
 在 Windows 上把桌面、手写画板或 Word 文稿送到魅族 MYVU 眼镜。Studio 在本机运行，浏览器提供控制界面，眼镜通过蓝牙接收画面。没有眼镜时，可以用模拟器体验投屏、导入文稿和翻页。
 
+## 眼镜投屏实拍
+
+[![21 秒实拍：镜头从 MYVU 眼镜移向电脑屏幕，透过镜片可见绿色投影](docs/media/myvu-lens-preview.webp)](docs/media/myvu-lens-demo.mp4)
+
+视频先拍到电脑和眼镜，再透过镜片拍下网页和画板的投影。[下载带原声的完整视频（1080p MP4，21 秒）](docs/media/myvu-lens-demo.mp4?raw=1)
+
+## 工作台界面
+
 ![MYVU Studio 实时投屏页，模拟器正在显示内置测试卡](docs/images/studio-stream.png)
 
 *工作台实截。这里选择内置测试卡，右侧显示电脑端预览。下方的「眼镜实际收到的画面」来自设备回传。*
