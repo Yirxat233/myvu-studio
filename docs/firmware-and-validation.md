@@ -22,7 +22,7 @@ py -3.10 firmware_lab\bitmap_lab.py $reference --out output\wordmark-read
 py -3.10 firmware_lab\bitmap_lab.py $reference --out output\wordmark-compare --verified-reference-wordmark MYVU
 ```
 
-其中 `.analysis.bin` 仅供离线比较。参考镜像只用于字标资源实验，FWC_STREAM6 是工作台实机像素投屏所需的另一项条件。本次发布没有可用于把原厂眼镜转换为该配置的安装包、构建工程或已核实的刷写步骤。
+其中 `.analysis.bin` 仅供离线比较。眼镜上的像素投屏依赖兼容 FWC_STREAM6 / MVB1 的显示接收端。11 月 22 日的会话记录了原包信息、两次 OTA 尝试和重启后的投屏表现。原始安装包及独立刷写日志尚未找回。[FWC_STREAM6 部署记录](fwc-stream6-deployment-record.md)
 
 ## 2. 一张桌面画面如何到达镜片
 
